@@ -87,7 +87,7 @@ const Topbar = ({
             type="button"
             className="profile-avatar-button"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? "Close account menu" : "Open account menu"}
+            aria-label={`${menuOpen ? "Close" : "Open"} account menu for ${user.displayName || user.email}`}
             aria-expanded={menuOpen}
             aria-controls="mindmate-account-menu"
           >
@@ -106,6 +106,7 @@ const Topbar = ({
 
           {menuOpen && (
             <div id="mindmate-account-menu" className="profile-menu" role="group" aria-label="Account actions">
+              <div className="profile-menu__identity"><strong>{user.displayName || "Your account"}</strong><span>{user.email}</span></div>
               <button
                 type="button"
                 className="menu-header"

@@ -8,7 +8,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   padding: clamp(18px, 3vw, 44px);
   color: var(--mm-text);
@@ -52,6 +52,8 @@
   position: relative;
   z-index: 1;
   margin-right: clamp(0px, 2vw, 32px);
+  margin-block: auto;
+  flex-shrink: 0;
   overflow: hidden;
   padding: clamp(30px, 4vw, 42px) clamp(24px, 3.5vw, 36px);
   text-align: center;
@@ -120,7 +122,8 @@
 .login-screen .login-btn,
 .login-screen .guest-btn {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
+  font-size: 16px;
   border: 1px solid var(--mm-glass-border);
   border-radius: var(--mm-radius-control);
   color: var(--mm-text);
@@ -188,7 +191,8 @@
 
 .login-screen .input-group input {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
+  font-size: 16px;
   padding: 12px 13px;
   border: 1px solid var(--mm-glass-border);
   border-radius: 14px;
@@ -212,29 +216,18 @@
 }
 
 .login-screen .input-group label {
-  position: absolute;
-  top: 50%;
-  left: 13px;
-  padding: 0 4px;
-  transform: translateY(-50%);
+  display: block;
+  margin-bottom: 7px;
+  text-align: left;
   color: var(--mm-text-muted);
-  font-size: 14px;
-  line-height: 1;
-  pointer-events: none;
-  transition: top 180ms ease, transform 180ms ease, color 180ms ease, font-size 180ms ease;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.login-screen .input-group input:focus + label,
-.login-screen .input-group input:valid + label {
-  top: 0;
-  transform: translateY(-50%);
-  color: rgba(var(--mm-mode-rgb), 0.94);
-  font-size: 11px;
-  text-shadow:
-    0 1px 3px var(--mm-bg),
-    0 -1px 3px var(--mm-bg),
-    1px 0 3px var(--mm-bg),
-    -1px 0 3px var(--mm-bg);
+.login-screen .input-group input:-webkit-autofill {
+  -webkit-text-fill-color: var(--mm-text);
+  box-shadow: 0 0 0 1000px #202127 inset;
+  caret-color: var(--mm-text);
 }
 
 .login-screen .login-btn {
@@ -350,7 +343,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .login-screen {
     justify-content: center;
   }
@@ -437,3 +430,18 @@
 
 .google-sign-in { position: relative; width: 100%; margin: 12px 0; }
 .google-sign-in p { font-size: 13px; color: #aaa; }
+
+.google-sign-in__button {
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+  margin-inline: auto;
+  display: flex;
+  justify-content: center;
+  color-scheme: light;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.google-sign-in__button iframe { color-scheme: light; }
+.login-screen .login-btn, .login-screen .guest-btn { min-height: 48px; }
+.login-screen .signup-text { display: flex; justify-content: center; align-items: center; min-height: 44px; }

@@ -42,6 +42,7 @@ export default function GoogleSignIn({ clientId, onCredential, onError, disabled
     let cancelled = false;
     const element = container.current;
     const controller = new AbortController();
+    let observer;
     setLoading(true);
     setFailed(false);
     (async () => {
@@ -56,10 +57,20 @@ export default function GoogleSignIn({ clientId, onCredential, onError, disabled
           if (!cancelled && !latest.current.disabled && credential) latest.current.onCredential(credential);
         },
       });
-      google.renderButton(element, {
-        theme: "filled_black", size: "large", shape: "pill", text: "continue_with",
-        width: Math.min(320, element.clientWidth || 280),
-      });
+      let previousWidth = 0;
+      const render = () => {
+        if (cancelled) return;
+        const width = Math.min(400, Math.floor(element.clientWidth));
+        if (!width || width === previousWidth) return;
+        previousWidth = width;
+        element.replaceChildren();
+        google.renderButton(element, {
+          theme: "outline", size: "large", shape: "pill", text: "continue_with", width,
+        });
+      };
+      render();
+      observer = new ResizeObserver(render);
+      observer.observe(element);
       latest.current.onError("");
       setLoading(false);
     })().catch((error) => {
@@ -71,12 +82,13 @@ export default function GoogleSignIn({ clientId, onCredential, onError, disabled
     return () => {
       cancelled = true;
       controller.abort();
+      observer?.disconnect();
       element?.replaceChildren();
     };
   }, [clientId, retry]);
 
   return <div className="google-sign-in" aria-busy={loading || disabled}>
-    <div ref={container} inert={disabled ? "" : undefined} style={{ minHeight: 44, display: loading || failed ? "none" : "flex", justifyContent: "center" }} />
+    <div ref={container} inert={disabled ? "" : undefined} className="google-sign-in__button" style={{ visibility: loading || failed ? "hidden" : "visible", display: failed ? "none" : undefined }} />
     {loading && <p role="status">Loading Google sign-in…</p>}
     {failed && <button type="button" onClick={() => setRetry(value => value + 1)} disabled={disabled}>Retry Google sign-in</button>}
   </div>;

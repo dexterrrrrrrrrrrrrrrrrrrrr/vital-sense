@@ -343,23 +343,23 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
           {(error || authError) && <p className="login-auth-error" role="alert">{error || authError}</p>}
           {!googleCredential && authMode === "signup" && (
             <div className="input-group">
-              <input id="nameInput" name="name" autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} required maxLength={80} disabled={authSubmitting} placeholder=" " />
               <label htmlFor="nameInput">Your name</label>
+              <input id="nameInput" name="name" autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} required maxLength={80} disabled={authSubmitting} placeholder=" " />
             </div>
           )}
           {!googleCredential && <div className="input-group">
-            <input type="email" id="emailInput" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={authSubmitting} placeholder=" " />
             <label htmlFor="emailInput">Email</label>
+            <input type="email" id="emailInput" name="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={authSubmitting} placeholder=" " />
           </div>}
           <div className="input-group">
-            <input type="password" id="passwordInput" name="password" autoComplete={!googleCredential && authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={!googleCredential && authMode === "signup" ? 10 : 1} maxLength={128} disabled={authSubmitting} placeholder=" " aria-describedby={authMode === "signup" ? "password-hint" : undefined} />
             <label htmlFor="passwordInput">Password</label>
+            <input type="password" id="passwordInput" name="password" autoComplete={!googleCredential && authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={!googleCredential && authMode === "signup" ? 10 : 1} maxLength={128} disabled={authSubmitting} placeholder=" " aria-describedby={authMode === "signup" ? "password-hint" : undefined} />
           </div>
           {!googleCredential && authMode === "signup" && <>
             <p id="password-hint" className="login-hint">Use at least 10 characters.</p>
             <div className="input-group">
-              <input type="password" id="confirmPasswordInput" name="confirmPassword" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required maxLength={128} disabled={authSubmitting} placeholder=" " />
               <label htmlFor="confirmPasswordInput">Confirm password</label>
+              <input type="password" id="confirmPasswordInput" name="confirmPassword" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required maxLength={128} disabled={authSubmitting} placeholder=" " />
             </div>
           </>}
           <button type="submit" className="login-btn" disabled={authSubmitting || !accountReady} aria-busy={authSubmitting || checkingAccount}>
