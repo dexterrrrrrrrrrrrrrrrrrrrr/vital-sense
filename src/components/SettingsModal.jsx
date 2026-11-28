@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { LogOut, Trash2, X } from "lucide-react";
+import GoogleSignIn from "./GoogleSignIn";
 import { deleteAccount } from "../account";
 import { doc, getDoc, setDoc } from "../accountData";
 import { auth } from "../account";
@@ -192,14 +193,14 @@ export default function SettingsModal({
     setShowPasswordModal(true);
   };
 
-  const confirmDeletePassword = async () => {
+  const confirmDeletePassword = async (credential) => {
     const currentUser = auth?.currentUser;
-    if (!currentUser || !password.trim() || deletePending) return;
+    if (!currentUser || (currentUser.hasPassword !== false && !password.trim()) || deletePending) return;
 
     setDeletePending(true);
     setErrorMessage("");
     try {
-      await deleteAccount(password);
+      await deleteAccount(password, typeof credential === "string" ? credential : undefined);
       setShowPasswordModal(false);
       setPassword("");
       setShowSuccessModal(true);
@@ -207,7 +208,7 @@ export default function SettingsModal({
       console.error("Account deletion failed:", error);
       setShowPasswordModal(false);
       setPassword("");
-      setErrorMessage("We couldn't delete your account. Check your password and try again.");
+      setErrorMessage(error.message || "We couldn't delete your account. Please try again.");
     } finally {
       setDeletePending(false);
     }
@@ -436,7 +437,8 @@ export default function SettingsModal({
           >
             <div className="settings-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="password-delete-title" aria-describedby="password-delete-copy">
               <h3 id="password-delete-title">Confirm account deletion</h3>
-              <p id="password-delete-copy">Enter your password to verify this permanent action.</p>
+              <p id="password-delete-copy">{auth.currentUser?.hasPassword === false ? "Continue with your connected Google account to confirm permanent deletion of your account and saved data." : "Enter your password to verify this permanent action."}</p>
+              {auth.currentUser?.hasPassword === false ? <GoogleSignIn onCredential={confirmDeletePassword} onError={setErrorMessage} disabled={deletePending} /> : <>
               <label className="settings-password-label" htmlFor="delete-account-password">Password</label>
               <input
                 id="delete-account-password"
@@ -446,11 +448,12 @@ export default function SettingsModal({
                 autoComplete="current-password"
                 disabled={deletePending}
               />
+              </>}
               <div className="settings-dialog-actions">
                 <button type="button" className="settings-dialog-cancel" onClick={() => { setShowPasswordModal(false); setPassword(""); }} disabled={deletePending}>Cancel</button>
-                <button type="button" className="settings-dialog-danger" onClick={confirmDeletePassword} disabled={deletePending || !password.trim()}>
+                {auth.currentUser?.hasPassword !== false && <button type="button" className="settings-dialog-danger" onClick={confirmDeletePassword} disabled={deletePending || !password.trim()}>
                   {deletePending ? "Deleting…" : "Delete account"}
-                </button>
+                </button>}
               </div>
             </div>
           </div>

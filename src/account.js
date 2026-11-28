@@ -16,6 +16,7 @@ export async function accountRequest(path, { method = "GET", body, signal } = {}
     if (response.status === 401 && path.startsWith("/records")) publishUser(null);
     const error = new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
     error.status = response.status;
+    error.googleLink = response.headers.get("X-Google-Link") === "password";
     throw error;
   }
   return response.status === 204 ? null : response.json();
@@ -49,12 +50,18 @@ export async function signUp(displayName, email, password) {
   publishUser(user);
   return user;
 }
+export async function signInWithGoogle(credential, password) {
+  const user = await accountRequest("/google", { method: "POST", body: { credential, ...(password ? { password } : {}) } });
+  localStorage.removeItem("isGuest");
+  publishUser(user);
+  return user;
+}
 export async function signOut() {
   await accountRequest("/logout", { method: "POST" });
   publishUser(null);
 }
-export async function deleteAccount(password) {
-  await accountRequest("/me", { method: "DELETE", body: { password } });
+export async function deleteAccount(password, credential) {
+  await accountRequest("/me", { method: "DELETE", body: { ...(password ? { password } : {}), ...(credential ? { credential } : {}) } });
   publishUser(null);
 }
 export const accountRevision = () => revision;

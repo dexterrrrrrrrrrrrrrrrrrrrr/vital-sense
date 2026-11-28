@@ -434,3 +434,6 @@
 .login-screen .login-hint { color: #aaa; font-size: 0.85rem; margin: -4px 0 16px; }
 .login-screen button:disabled { cursor: wait; opacity: 0.65; }
 .login-screen .login-auth-error { overflow-wrap: anywhere; }
+
+.google-sign-in { position: relative; width: 100%; margin: 12px 0; }
+.google-sign-in p { font-size: 13px; color: #aaa; }

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import "../styles/LoginScreen.css";
-import { accountRequest, signIn, signUp } from "../account";
+import { accountRequest, signIn, signUp, signInWithGoogle } from "../account";
 
 import gsap from "gsap";
+import GoogleSignIn from "./GoogleSignIn";
 
 let isPasswordFocused = false;
 const LOOK_AWAY_X = -6; // LEFT
@@ -48,6 +49,9 @@ const LOOK_AWAY_Y = 0;  // CENTER
 
 
 const LoginScreen = ({ onGuestLogin, authError = "" }) => {
+  const [googleClientId, setGoogleClientId] = useState(null);
+  const [googleCredential, setGoogleCredential] = useState("");
+  const [googleRetry, setGoogleRetry] = useState(0);
   const [authMode, setAuthMode] = useState("login");
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -57,7 +61,8 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
   const checkAccountAvailability = async () => {
     setCheckingAccount(true);
     try {
-      await accountRequest("/status");
+      const status = await accountRequest("/status");
+      setGoogleClientId(status.googleClientId);
       setAccountReady(true);
       setError("");
     } catch (error) {
@@ -260,10 +265,35 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
     };
   }, []);
 
+  const handleGoogleAuth = async (credential, linkPassword) => {
+    if (authSubmitting) return;
+    setAuthSubmitting(true);
+    setError("");
+    try {
+      await signInWithGoogle(credential, linkPassword);
+      setGoogleCredential("");
+    } catch (err) {
+      setError(err.message);
+      if (err.googleLink || (googleCredential && err.status === 401 && err.message === "Password is incorrect.")) {
+        setGoogleCredential(credential);
+      } else {
+        setGoogleCredential("");
+        setGoogleRetry(value => value + 1);
+      }
+    } finally {
+      setPassword("");
+      setAuthSubmitting(false);
+    }
+  };
+
   const handleEmailAuth = async (event) => {
     event.preventDefault();
     if (authSubmitting || !accountReady) return;
     setError("");
+    if (googleCredential) {
+      await handleGoogleAuth(googleCredential, password);
+      return;
+    }
     if (authMode === "signup" && password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -304,23 +334,28 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
         </h1>
         <p className="subtitle">Your emotional wellness & career assistant</p>
 
+        {accountReady && googleClientId && !googleCredential && <>
+          <GoogleSignIn key={googleRetry} clientId={googleClientId} onCredential={handleGoogleAuth} onError={setError} disabled={authSubmitting} />
+          <div className="divider"><span>or continue with email</span></div>
+        </>}
+        {googleCredential && <p className="login-hint">This email already has an account. Enter its Vital Sense password to connect Google and keep your saved data.</p>}
         <form onSubmit={handleEmailAuth} aria-label={authMode === "signup" ? "Create account" : "Sign in"}>
           {(error || authError) && <p className="login-auth-error" role="alert">{error || authError}</p>}
-          {authMode === "signup" && (
+          {!googleCredential && authMode === "signup" && (
             <div className="input-group">
               <input id="nameInput" name="name" autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} required maxLength={80} disabled={authSubmitting} placeholder=" " />
               <label htmlFor="nameInput">Your name</label>
             </div>
           )}
-          <div className="input-group">
+          {!googleCredential && <div className="input-group">
             <input type="email" id="emailInput" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required disabled={authSubmitting} placeholder=" " />
             <label htmlFor="emailInput">Email</label>
-          </div>
+          </div>}
           <div className="input-group">
-            <input type="password" id="passwordInput" name="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={authMode === "signup" ? 10 : 1} maxLength={128} disabled={authSubmitting} placeholder=" " aria-describedby={authMode === "signup" ? "password-hint" : undefined} />
+            <input type="password" id="passwordInput" name="password" autoComplete={!googleCredential && authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={!googleCredential && authMode === "signup" ? 10 : 1} maxLength={128} disabled={authSubmitting} placeholder=" " aria-describedby={authMode === "signup" ? "password-hint" : undefined} />
             <label htmlFor="passwordInput">Password</label>
           </div>
-          {authMode === "signup" && <>
+          {!googleCredential && authMode === "signup" && <>
             <p id="password-hint" className="login-hint">Use at least 10 characters.</p>
             <div className="input-group">
               <input type="password" id="confirmPasswordInput" name="confirmPassword" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required maxLength={128} disabled={authSubmitting} placeholder=" " />
@@ -328,13 +363,14 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
             </div>
           </>}
           <button type="submit" className="login-btn" disabled={authSubmitting || !accountReady} aria-busy={authSubmitting || checkingAccount}>
-            {checkingAccount ? "Checking availability…" : !accountReady ? "Sign-in unavailable" : authSubmitting ? "Please wait…" : authMode === "signup" ? "Create account" : "Sign in"}
+            {checkingAccount ? "Checking availability…" : !accountReady ? "Sign-in unavailable" : authSubmitting ? "Please wait…" : googleCredential ? "Connect Google" : authMode === "signup" ? "Create account" : "Sign in"}
           </button>
         </form>
+        {googleCredential && <button type="button" className="forgot-link" disabled={authSubmitting} onClick={() => { setGoogleCredential(""); setPassword(""); setError(""); setGoogleRetry(value => value + 1); }}>Cancel Google connection</button>}
         {!accountReady && !checkingAccount && <button type="button" className="forgot-link" onClick={checkAccountAvailability}>Check again</button>}
 
         <button type="button" className="guest-btn" onClick={onGuestLogin} disabled={authSubmitting}>Continue as guest</button>
-        <a
+        {!googleCredential && <a
           href="#"
           className="signup-text"
           aria-disabled={authSubmitting || !accountReady}
@@ -348,7 +384,7 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
           }}
         >
           {authMode === "login" ? "Don't have an account? Sign Up" : "Already have an account? Log In"}
-        </a>
+        </a>}
       </div>
     </div>
   );
