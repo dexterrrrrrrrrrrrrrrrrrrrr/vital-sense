@@ -385,6 +385,7 @@ const LoginScreen = ({ onGuestLogin, authError = "" }) => {
         >
           {authMode === "login" ? "Don't have an account? Sign Up" : "Already have an account? Log In"}
         </a>}
+        <a className="signup-text" href="/privacy.html">Privacy</a>
       </div>
     </div>
   );
