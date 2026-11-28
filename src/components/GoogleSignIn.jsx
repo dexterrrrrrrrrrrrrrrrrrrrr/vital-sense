@@ -60,6 +60,7 @@ export default function GoogleSignIn({ clientId, onCredential, onError, disabled
         theme: "filled_black", size: "large", shape: "pill", text: "continue_with",
         width: Math.min(320, element.clientWidth || 280),
       });
+      latest.current.onError("");
       setLoading(false);
     })().catch((error) => {
       if (cancelled) return;
